@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Exchange</title><link rel="stylesheet" href="style.css"></head>
+<body><div id="nav"></div><main id="app"></main><div id="foot"></div>
+
+<!-- Every page of the site lives here as a <template>. script.js shows the one that matches the address
+     (index.html = home, login.html = login, item.html?id=5 = item ...). -->
+<template id="page-home" data-title="Home">
+<section class="hero"><h1>One Campus. One Marketplace.</h1><p>Buy, sell, rent and swap books, gadgets, cycles and hostel essentials with students on your campus.</p>
+<div class="actions"><a class="btn" style="background:#fff;color:#4f46e5!important" href="post.html">Post an Item</a><a class="btn alt" href="register.html">Join Now</a><a class="btn alt" href="books.html">📚 Book Catalog</a></div></section>
+<div class="tiles"><div class="tile">🛒<b>BUY</b><small>Find what you need nearby</small></div><div class="tile">💰<b>SELL</b><small>List items in minutes</small></div><div class="tile">⏳<b>RENT</b><small>Borrow for a short time</small></div><div class="tile">🔁<b>SWAP</b><small>Trade item for item</small></div></div>
+<div id="reco"></div><div id="chip"></div>
+<div class="filters"><input id="q" placeholder="🔍 Search items, location…"><select id="cat"></select><select id="branch"></select><select id="sem"></select>
+<select id="type"><option value="">All types</option><option>SELL</option><option>RENT</option><option>SWAP</option><option>FREE</option></select>
+<input id="max" type="number" min="0" placeholder="Max price ₹"><select id="sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="sem">Semester: 1 → 8</option></select></div>
+<p class="meta" id="count" style="margin-bottom:10px"></p><div class="grid" id="grid"></div>
+</template>
+
+<template id="page-catalog" data-title="Book Catalog">
+<h2 style="margin-bottom:4px">📚 Book Catalog</h2>
+<p class="meta" style="margin-bottom:14px">Textbooks arranged by semester and branch. See who is selling a copy, or list yours.</p>
+<div class="filters"><input id="cq" placeholder="🔍 Search title, author, subject…"><select id="cbranch"></select><select id="csem"></select><button class="btn alt sm" id="mine" type="button">🎯 My branch &amp; semester</button></div>
+<p class="meta" id="ccount" style="margin-bottom:10px"></p>
+<div id="cgrid"></div>
+<details class="panel addbook"><summary>➕ Can't find your book? Add it to the catalog</summary>
+<form id="bform">
+<div class="row2"><div class="field"><label>Title</label><input id="ftitle" required maxlength="120"></div><div class="field"><label>Author(s)</label><input id="fauthor" required maxlength="120"></div></div>
+<div class="row2"><div class="field"><label>Publisher</label><input id="fpub" maxlength="80"></div><div class="field"><label>Subject</label><input id="fsub" maxlength="80" placeholder="e.g. Data Structures"></div></div>
+<div class="row2"><div class="field"><label>Branch</label><select id="fbranch" required></select></div><div class="field"><label>Semester</label><select id="fsem" required></select></div></div>
+<button class="btn">Add to catalog</button></form></details>
+</template>
+
+<template id="page-post" data-title="Post Item">
+<div class="panel" style="max-width:640px;margin:auto"><h2>Post an Item</h2><p class="meta" style="margin-bottom:16px">List something to sell, rent, swap or give away.</p>
+<form id="form"><div class="field"><label>Title</label><input id="title" required maxlength="80" placeholder="e.g. Engineering Physics book" autocomplete="off"><datalist id="booklist"></datalist><div class="hint" id="bookInfo"></div></div>
+<div class="row2"><div class="field"><label>Category</label><select id="cat"></select></div><div class="field"><label>Listing type</label><select id="type"><option>SELL</option><option>RENT</option><option>SWAP</option><option>FREE</option></select></div></div>
+<div class="row2" id="acadBox"><div class="field"><label>Branch</label><select id="branch"></select></div><div class="field"><label>Semester</label><select id="sem"></select></div></div>
+<div class="field" id="priceBox"><label>Price (₹)</label><input id="price" type="number" min="0" value="0"></div>
+<div class="row2" id="rentBox" style="display:none"><div class="field"><label>Rental period</label><select id="unit"><option value="day">Per day</option><option value="week">Per week</option><option value="semester">Per semester</option></select></div><div class="field"><label>Refundable deposit (₹)</label><input id="deposit" type="number" min="0" value="0"></div></div>
+<div class="field"><label>Campus location</label><input id="loc" required placeholder="Hostel block / campus area"></div>
+<div class="field"><label>Description</label><textarea id="desc" rows="4" placeholder="Condition, edition, how to meet…"></textarea></div>
+<button class="btn full">Publish listing</button></form></div>
+</template>
+
+<template id="page-chat" data-title="Chat">
+<h2 style="margin-bottom:12px">💬 Buyer ↔ Seller Chat</h2><div class="chat"><div class="convs" id="convs"></div><div class="thread" id="thread"></div></div>
+</template>
+
+<template id="page-orders" data-title="My Orders">
+<h2 style="margin-bottom:12px">🧾 My Orders</h2>
+<div class="tabs"><button class="tab on" data-tab="buy" type="button">My purchases &amp; rentals</button><button class="tab" data-tab="sell" type="button">My sales</button></div>
+<div class="olist" id="olist"></div>
+</template>
+
+<template id="page-dashboard" data-title="My Dashboard">
+<div id="dash"></div>
+</template>
+
+<template id="page-login" data-title="Login">
+<div class="panel auth">
+
+  <!-- View 1: normal login -->
+  <section id="v-login">
+    <h2>Welcome back</h2><p class="sub">Login to chat with buyers &amp; sellers.</p><div id="msg" class="msg"></div>
+    <form id="form"><div class="field"><label>Email</label><input id="email" type="email" required placeholder="you@college.ac.in"></div>
+    <div class="field"><label>Password</label><div class="pw"><input id="pw" type="password" required><button id="show" type="button">Show</button></div></div>
+    <div class="forgot-row"><a href="#" id="forgot">Forgot password?</a></div>
+    <button class="btn full">Login</button></form><p class="switch">New here? <a href="register.html">Create an account</a></p>
+  </section>
+
+  <!-- View 2: forgot password – enter email -->
+  <section id="v-email" hidden>
+    <h2>Forgot password?</h2><p class="sub">Enter your registered email and we'll send a 6-digit OTP to reset your password.</p><div id="fmsg1" class="msg"></div>
+    <form id="fEmail"><div class="field"><label>Registered email</label><input id="fe" type="email" required placeholder="you@college.ac.in"></div>
+    <button class="btn full">Send OTP</button></form>
+    <p class="switch"><a href="#" class="back">← Back to login</a></p>
+  </section>
+
+  <!-- View 3: enter OTP -->
+  <section id="v-otp" hidden>
+    <h2>Enter OTP</h2><p class="sub" id="otpSub"></p>
+    <div id="demoOtp" class="demo-otp"></div><div id="fmsg2" class="msg"></div>
+    <form id="fOtp"><div class="field"><label>6-digit OTP</label><input id="otp" class="otp-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" required></div>
+    <button class="btn full">Verify OTP</button></form>
+    <p class="switch"><button type="button" id="resend" class="linkbtn">Resend OTP</button> · <a href="#" class="back">Back to login</a></p>
+  </section>
+
+  <!-- View 4: set new password -->
+  <section id="v-new" hidden>
+    <h2>Set new password</h2><p class="sub">OTP verified. Choose a new password for your account.</p><div id="fmsg3" class="msg"></div>
+    <form id="fNew">
+      <div class="field"><label>New password</label><div class="pw"><input id="np" type="password" required minlength="6"><button id="nshow" type="button">Show</button></div><div class="meter" id="nmeter"><i></i></div><div class="hint">Min 6 characters. Mix upper/lowercase, numbers and symbols for a stronger password.</div></div>
+      <div class="field"><label>Confirm new password</label><input id="np2" type="password" required></div>
+      <button class="btn full">Reset password</button></form>
+  </section>
+
+</div>
+</template>
+
+<template id="page-register" data-title="Register">
+<div class="panel auth"><h2>Create account</h2><p class="sub">Join your campus marketplace.</p><div id="msg" class="msg"></div>
+<form id="form"><div class="field"><label>Full name</label><input id="name" required></div>
+<div class="field"><label>Email</label><input id="email" type="email" required placeholder="you@college.ac.in"></div>
+<div class="field"><label>Hostel / area (optional)</label><input id="hostel" placeholder="e.g. Block B"></div>
+<div class="row2"><div class="field"><label>Branch</label><select id="branch" required></select></div><div class="field"><label>Semester</label><select id="sem" required></select></div></div>
+<div class="field"><label>Password</label><div class="pw"><input id="pw" type="password" required minlength="6"><button id="show" type="button">Show</button></div><div class="meter" id="meter"><i></i></div><div class="hint">Min 6 characters. Mix upper/lowercase, numbers and symbols for a stronger password.</div></div>
+<div class="field"><label>Confirm password</label><input id="pw2" type="password" required></div>
+<button class="btn full">Register</button></form><p class="switch">Already have an account? <a href="login.html">Login</a></p></div>
+</template>
+
+<template id="page-item" data-title="Item">
+<div class="panel"><div class="detail" id="detail"></div></div>
+<div class="panel" id="revPanel" style="margin-top:16px"></div>
+</template>
+
+<template id="page-checkout" data-title="Checkout">
+<div id="co"></div>
+</template>
+
+<script src="script.js"></script></body></html>
